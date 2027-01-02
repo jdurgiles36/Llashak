@@ -36,3 +36,33 @@ function week(day, month, year){
         n++
     }
 }
+
+async function exchangeHevyCode() {
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get("code");
+  console.log(code);
+  if (!code) return;
+
+  // Limpia ?code=... de la barra sin recargar
+  window.history.replaceState({}, document.title, window.location.pathname);
+
+  const res = await fetch("/api/hevy-token", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      code,
+      redirectUri: window.location.origin + window.location.pathname,
+    }),
+  });
+
+  const payload = await res.json();
+  if (!res.ok) {
+    console.error("OAuth Hevy falló:", payload);
+    return;
+  }
+
+  // Con payload.access_token ya puedes pedir workouts / profile / routines
+  return payload.access_token;
+}
+
+exchangeHevyCode();
